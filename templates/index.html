@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">AWS + Docker + RDS learning project</p>
+      <h1>Employee Manager</h1>
+      <p class="subtitle">A small CRUD application backed by MySQL on Amazon RDS.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="notice {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+      <h2>Add an employee</h2>
+      <form action="{{ url_for('add_employee') }}" method="post" class="employee-form">
+        <label>Name<input name="name" maxlength="100" required placeholder="e.g. Arun Kumar"></label>
+        <label>Role<input name="role" maxlength="100" required placeholder="e.g. Cloud Engineer"></label>
+        <label>Salary (INR)<input name="salary" type="number" min="0" max="99999999.99" step="0.01" required placeholder="e.g. 35000"></label>
+        <button type="submit">Add employee</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>Employees</h2><span class="count">{{ employees|length }} total</span>
+      </div>
+      {% if employees %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Role</th><th>Salary</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for employee in employees %}
+            <tr>
+              <td>{{ employee.name }}</td>
+              <td>{{ employee.role }}</td>
+              <td>₹{{ "%.2f"|format(employee.salary) }}</td>
+              <td class="actions">
+                <a class="button secondary" href="{{ url_for('edit_employee', employee_id=employee.id) }}">Edit</a>
+                <form action="{{ url_for('delete_employee', employee_id=employee.id) }}" method="post" onsubmit="return confirm('Delete this employee?');">
+                  <button class="button danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="empty">No employees yet. Add one using the form above.</p>
+      {% endif %}
+    </section>
+    <footer>Learning demo only. Do not store real employee or salary data.</footer>
+  </main>
+</body>
+</html>
