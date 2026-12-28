@@ -6,13 +6,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
+
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
+COPY init_db.py .
 COPY templates ./templates
 COPY static ./static
 
 EXPOSE 5000
 
-# Gunicorn is a production-style WSGI server for this learning deployment.
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--access-logfile", "-", "app:app"]
+CMD ["sh", "-c", "python init_db.py && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --access-logfile - app:app"]
